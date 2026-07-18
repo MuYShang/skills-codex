@@ -6,6 +6,10 @@ Personal Codex skills.
 
 - `project-workflow`: repo-local AI delivery workflow with direct, lite, and full lanes for requirement clarification, PRD breakdown, planning, bug evidence, task execution, verification, review, archive, and rollback. It includes bundled optional helper skills and checks/installs them during initialization.
 
+Reference catalog:
+
+- [`auth-permission-token-captcha-projects.md`](project-workflow/references/auth-permission-token-captcha-projects.md): GitHub/Gitee projects for permission design, token issuance, IAM/SSO, RBAC, and human verification.
+
 ## Install
 
 Install with Codex's skill installer:

@@ -513,6 +513,12 @@ Use these stage values in `state/current.json`:
 
 `initialized`, `exploring`, `grilling`, `prd`, `proposed`, `specified`, `designed`, `planned`, `applying`, `verifying`, `reviewing`, `rollback-ready`, `archived`, `complete`, `blocked`.
 
-## Schema Reference
+## Reference Files
 
 Read `references/workflow-schema.md` when creating or validating artifacts.
+
+Read `references/auth-permission-token-captcha-projects.md` when the user asks for references, architecture choices, or project comparisons around permission design, RBAC, token issuance, IAM/SSO, OAuth2/OIDC, API keys, CAPTCHA, behavior verification, or anti-abuse gates.
+
+## Schema Reference
+
+`references/workflow-schema.md` is the machine-readable workflow artifact schema guide.
