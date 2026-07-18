@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -133,7 +134,53 @@ def append_jsonl(path: Path, event: dict) -> None:
         handle.write(json.dumps(event, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 
-def initialize(root: Path) -> None:
+def check_skill_dependencies(root: Path, workflow: Path, install_missing: bool) -> dict:
+    script = Path(__file__).resolve().parent / 'check_dependencies.py'
+    if not script.exists():
+        report = {
+            'schema_version': 2,
+            'checked_at': now(),
+            'status': 'skipped',
+            'reason': 'scripts/check_dependencies.py is missing.',
+        }
+        write_json(workflow / 'context' / 'skill-dependencies.json', report)
+        return report
+    args = [sys.executable, str(script), '--root', str(root)]
+    if install_missing:
+        args.append('--install-missing-skills')
+    else:
+        args.append('--no-install-missing-skills')
+    try:
+        result = subprocess.run(args, text=True, capture_output=True, timeout=60, check=False)
+    except Exception as exc:
+        report = {
+            'schema_version': 2,
+            'checked_at': now(),
+            'status': 'failed',
+            'reason': str(exc),
+        }
+        write_json(workflow / 'context' / 'skill-dependencies.json', report)
+        return report
+    try:
+        report = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        report = {
+            'schema_version': 2,
+            'checked_at': now(),
+            'status': 'failed',
+            'reason': 'Dependency checker did not return JSON.',
+            'stdout_summary': result.stdout[-2000:],
+            'stderr_summary': result.stderr[-2000:],
+            'exit_code': result.returncode,
+        }
+    report.setdefault('schema_version', 2)
+    report.setdefault('checked_at', now())
+    report['exit_code'] = result.returncode
+    write_json(workflow / 'context' / 'skill-dependencies.json', report)
+    return report
+
+
+def initialize(root: Path, check_dependencies: bool = True, install_missing_skills: bool = True) -> None:
     root = root.resolve()
     workflow = root / '.ai-workflow'
     try:
@@ -187,6 +234,8 @@ def initialize(root: Path) -> None:
         'allow_direct_lane_without_artifacts': True,
         'allow_lite_lane_minimal_artifacts': True,
         'require_prd_for_full_lane': True,
+        'check_skill_dependencies_on_init': True,
+        'install_missing_bundled_skills_on_init': True,
     })
     config_data.update({
         'schema_version': 2,
@@ -208,18 +257,24 @@ def initialize(root: Path) -> None:
     write_json(workflow / 'context' / 'commands.json', {'schema_version': 2, 'generated_at': generated_at, 'commands': command_inventory(root)})
     write_json(workflow / 'context' / 'dependencies.json', {'schema_version': 2, 'generated_at': generated_at, 'package_files': dependency_inventory(root)})
     write_json(workflow / 'context' / 'conventions.json', {'schema_version': 2, 'generated_at': generated_at, 'style': [], 'testing': [], 'architecture': [], 'unknowns': ['No explicit conventions discovered.']})
+    dependency_report = check_skill_dependencies(root, workflow, install_missing_skills) if check_dependencies else {'restart_required': False}
     current = workflow / 'state' / 'current.json'
     if not current.exists():
         write_json(current, {'schema_version': 2, 'updated_at': generated_at, 'active_change_id': None, 'stage': 'initialized', 'next_action': 'Explore or propose the next user request.', 'blocked': False, 'blockers': []})
-    append_jsonl(workflow / 'state' / 'progress.jsonl', {'ts': generated_at, 'change_id': None, 'stage': 'initialized', 'message': 'Project workflow initialized or refreshed.', 'files': ['.ai-workflow/config.json','.ai-workflow/changes/index.json','.ai-workflow/specs/index.json','.ai-workflow/context/project.json','.ai-workflow/context/inventory.json','.ai-workflow/context/commands.json','.ai-workflow/context/conventions.json','.ai-workflow/context/dependencies.json']})
+    append_jsonl(workflow / 'state' / 'progress.jsonl', {'ts': generated_at, 'change_id': None, 'stage': 'initialized', 'message': 'Project workflow initialized or refreshed.', 'files': ['.ai-workflow/config.json','.ai-workflow/changes/index.json','.ai-workflow/specs/index.json','.ai-workflow/context/project.json','.ai-workflow/context/inventory.json','.ai-workflow/context/commands.json','.ai-workflow/context/conventions.json','.ai-workflow/context/dependencies.json','.ai-workflow/context/skill-dependencies.json']})
     print(f'Initialized workflow at {workflow}')
+    if dependency_report.get('restart_required'):
+        installed = ', '.join(dependency_report.get('installed_from_bundle', []))
+        print(f'Installed bundled dependency skills: {installed}. Restart Codex to discover them.')
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--root', default='.', help='Project root to initialize')
+    parser.add_argument('--skip-dependency-check', action='store_true', help='Do not check project-workflow skill/plugin dependencies')
+    parser.add_argument('--no-install-missing-skills', action='store_true', help='Report missing bundled skills without installing them')
     args = parser.parse_args()
-    initialize(Path(args.root))
+    initialize(Path(args.root), check_dependencies=not args.skip_dependency_check, install_missing_skills=not args.no_install_missing_skills)
 
 
 if __name__ == '__main__':

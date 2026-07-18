@@ -122,6 +122,8 @@ archive           = final record after a completed change
 python <skill-dir>/scripts/init_project_workflow.py --root <project-root>
 ```
 
+Initialization also checks project-workflow's optional skill/plugin dependencies. It installs missing bundled skills from `dependencies/bundled-skills/` into `$CODEX_HOME/skills` and writes `.ai-workflow/context/skill-dependencies.json`. Restart Codex if new skills were installed. Plugins are reported but must be installed or connected through Codex.
+
 3. If `.ai-workflow/` already exists from an older version, refresh it in place:
 
 ```bash
@@ -172,6 +174,7 @@ Create and maintain this structure:
     commands.json
     conventions.json
     dependencies.json
+    skill-dependencies.json
   specs/
     index.json
     <capability>.json
@@ -266,6 +269,20 @@ python <skill-dir>/scripts/refresh_context.py --root <project-root>
 ```
 
 It updates only `.ai-workflow/context/*.json` and appends a progress event. It must not change active requirements, plans, task status, reviews, verification, rollback, or archive records.
+
+### Dependency Check
+
+Use `scripts/check_dependencies.py` when a user asks whether the related project-workflow skills or plugins are available, or after installing this skill from GitHub.
+
+```bash
+python <skill-dir>/scripts/check_dependencies.py --root <project-root> --install-missing-skills
+```
+
+The dependency manifest lives at `references/dependencies.json`. Bundled skills live under `dependencies/bundled-skills/` with `SKILL.bundle.md` files so they are not accidentally discovered before installation. The checker restores those files to `SKILL.md` when copying them to `$CODEX_HOME/skills/<skill-name>`.
+
+Bundled optional skills include `grill-me`, `grilling`, `diagnosing-bugs`, `tdd`, `handoff`, `implement`, `to-prd`, and `to-issues`. They enhance this workflow but are not required for the core direct/lite/full lanes.
+
+Plugin dependencies such as GitHub and multi-agent tools are reported only. Do not claim they were installed by the script; connector installation and account authorization must happen in Codex.
 
 ### Grill Requirements
 

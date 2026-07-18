@@ -30,7 +30,9 @@ Use relative project paths inside workflow artifacts unless an absolute path is 
     "require_parallel_groups_in_task_board": true,
     "allow_direct_lane_without_artifacts": true,
     "allow_lite_lane_minimal_artifacts": true,
-    "require_prd_for_full_lane": true
+    "require_prd_for_full_lane": true,
+    "check_skill_dependencies_on_init": true,
+    "install_missing_bundled_skills_on_init": true
   }
 }
 ```
@@ -70,6 +72,46 @@ Use relative project paths inside workflow artifacts unless an absolute path is 
   "language_counts": {"TypeScript": 10},
   "total_files_sampled": 100,
   "source_files_sampled": 10
+}
+```
+
+## context/skill-dependencies.json
+
+`scripts/init_project_workflow.py` writes this after checking optional project-workflow skill and plugin dependencies. Bundled skills can be installed automatically into `$CODEX_HOME/skills`; plugins are reported because connector installation and account authorization must happen in Codex.
+
+```json
+{
+  "schema_version": 2,
+  "checked_at": "ISO-8601",
+  "project_root": "absolute/path",
+  "codex_home": "absolute/path/to/.codex",
+  "skills_root": "absolute/path/to/.codex/skills",
+  "install_missing_skills": true,
+  "installed_from_bundle": ["grill-me"],
+  "missing_required": [],
+  "missing_optional": [],
+  "skills": [
+    {
+      "name": "grill-me",
+      "optional": true,
+      "purpose": "...",
+      "status": "installed|missing|missing_bundle|invalid_bundle|already_exists",
+      "installed_path": "absolute/path/to/.codex/skills/grill-me",
+      "bundle_path": "dependencies/bundled-skills/grill-me"
+    }
+  ],
+  "plugins": [
+    {
+      "name": "GitHub",
+      "id": "github@openai-curated-remote",
+      "optional": true,
+      "auto_install": false,
+      "purpose": "...",
+      "status": "installed_or_cached|missing|unknown",
+      "note": "..."
+    }
+  ],
+  "restart_required": true
 }
 ```
 

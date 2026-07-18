@@ -1,0 +1,72 @@
+{
+  "schema_version": 2,
+  "skill": "project-workflow",
+  "skills": [
+    {
+      "name": "grill-me",
+      "optional": true,
+      "bundle_path": "dependencies/bundled-skills/grill-me",
+      "purpose": "Deep plan and design grilling when a requirement needs pressure testing."
+    },
+    {
+      "name": "grilling",
+      "optional": true,
+      "bundle_path": "dependencies/bundled-skills/grilling",
+      "purpose": "Question-by-question requirement clarification style used by the Grill Requirements action."
+    },
+    {
+      "name": "diagnosing-bugs",
+      "optional": true,
+      "bundle_path": "dependencies/bundled-skills/diagnosing-bugs",
+      "purpose": "Evidence-first root-cause diagnosis for hard bugs and regressions."
+    },
+    {
+      "name": "tdd",
+      "optional": true,
+      "bundle_path": "dependencies/bundled-skills/tdd",
+      "purpose": "RED/GREEN/REFACTOR implementation and regression-test workflow."
+    },
+    {
+      "name": "handoff",
+      "optional": true,
+      "bundle_path": "dependencies/bundled-skills/handoff",
+      "purpose": "Compact handoff documents when work needs another agent or later continuation."
+    },
+    {
+      "name": "implement",
+      "optional": true,
+      "bundle_path": "dependencies/bundled-skills/implement",
+      "purpose": "Implementation from PRD or issue-like tasks."
+    },
+    {
+      "name": "to-prd",
+      "optional": true,
+      "bundle_path": "dependencies/bundled-skills/to-prd",
+      "purpose": "Convert an existing conversation into a PRD when a full lane needs product framing."
+    },
+    {
+      "name": "to-issues",
+      "optional": true,
+      "bundle_path": "dependencies/bundled-skills/to-issues",
+      "purpose": "Break PRD or plan material into independently executable issues/tasks."
+    }
+  ],
+  "plugins": [
+    {
+      "name": "GitHub",
+      "id": "github@openai-curated-remote",
+      "optional": true,
+      "auto_install": false,
+      "purpose": "Repository, PR, issue, CI, and publish workflows through the GitHub connector.",
+      "note": "Plugins/connectors require Codex UI installation and account connection; scripts only report status."
+    },
+    {
+      "name": "Multi-agent tools",
+      "id": "multi-agent-tools",
+      "optional": true,
+      "auto_install": false,
+      "purpose": "Spawn and coordinate parallel coding agents when independent task batches are safe.",
+      "note": "This is a Codex tool capability, not a repo-local skill that can be installed by copying files."
+    }
+  ]
+}

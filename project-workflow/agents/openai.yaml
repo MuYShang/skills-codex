@@ -1,7 +1,7 @@
 interface:
   display_name: "Project Workflow"
   short_description: "Direct/lite/full AI delivery workflow"
-  default_prompt: "Use $project-workflow to choose direct, lite, or full workflow; handle small fixes with minimal evidence, upgrade lite work when risk grows, or run full PRD-to-delivery planning with tasks, tests, review, and archive."
+  default_prompt: "Use $project-workflow to choose direct, lite, or full workflow; initialize repo-local workflow state, check/install bundled helper skills, handle small fixes with evidence, upgrade lite work when risk grows, or run full PRD-to-delivery planning with tasks, tests, review, and archive."
 
 policy:
   allow_implicit_invocation: true

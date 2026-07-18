@@ -47,6 +47,8 @@ RULES = {
     "allow_direct_lane_without_artifacts": True,
     "allow_lite_lane_minimal_artifacts": True,
     "require_prd_for_full_lane": True,
+    "check_skill_dependencies_on_init": True,
+    "install_missing_bundled_skills_on_init": True,
 }
 
 SUMMARY_BUCKETS = [

@@ -4,7 +4,7 @@ Personal Codex skills.
 
 ## Skills
 
-- `project-workflow`: repo-local AI delivery workflow with direct, lite, and full lanes for requirement clarification, PRD breakdown, planning, bug evidence, task execution, verification, review, archive, and rollback.
+- `project-workflow`: repo-local AI delivery workflow with direct, lite, and full lanes for requirement clarification, PRD breakdown, planning, bug evidence, task execution, verification, review, archive, and rollback. It includes bundled optional helper skills and checks/installs them during initialization.
 
 ## Install
 
